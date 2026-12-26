@@ -124,23 +124,49 @@ void installCrashHandlers() {
 HostFeatures makeHost(const std::string& profile) {
   HostFeatures f {};
   f.DCacheLineLog2 = 4;
+
+  if (profile == "armv8-a") {
+    f.SupportsAES = 1;
+    f.SupportsCRC = 0;
+    f.SupportsAtomics = 0;
+    f.SupportsSHA = 0;
+    f.SupportsPMULL_128Bit = 0;
+    f.SupportsAES256 = 0;
+    f.SupportsFCMA = 0;
+    f.SupportsRCPC = 0;
+    f.SupportsFlagM = 0;
+    f.SupportsTSOImm9 = 0;
+    f.SupportsFlagM2 = 0;
+    f.SupportsFRINTTS = 0;
+    f.SupportsAVX = 1;
+    f.Supports3DNow = 1;
+    f.SupportsSSE4a = 1;
+    f.HostType = HostFeatures::HostTypeEnum::Linux;
+    f.CPUMIDRs.assign(8, 0x410fd4e0);
+    return f;
+  }
+
   f.SupportsAES = f.SupportsCRC = f.SupportsAtomics = f.SupportsSHA = f.SupportsPMULL_128Bit = 1;
-  f.SupportsAVX = 1; // AVX1 through FEX's AVX128 path on NEON (no SVE256): the game is AVX1/Jaguar
+  f.SupportsAVX = 1;
   f.SupportsAES256 = 1;
-  f.SupportsFCMA = 1; // Armv8.3
-  f.SupportsRCPC = 1; // Armv8.3 LRCPC
+  f.SupportsFCMA = 1;
+  f.SupportsRCPC = 1;
   f.HostType = HostFeatures::HostTypeEnum::Linux;
   f.Supports3DNow = 1;
-  f.SupportsSSE4a = 1; // Jaguar
-  f.CPUMIDRs.assign(8, 0x410fd4e0); // Cortex-X3
+  f.SupportsSSE4a = 1;
+  f.CPUMIDRs.assign(8, 0x410fd4e0);
+
   if (profile == "armv8.2") return f;
-  f.SupportsFlagM = 1; f.SupportsTSOImm9 = 1; f.SupportsRCPC = 1; // Armv8.4
+
+  f.SupportsFlagM = 1; f.SupportsTSOImm9 = 1; f.SupportsRCPC = 1;
   if (profile == "armv8.4") return f;
-  f.SupportsFlagM2 = 1; f.SupportsFRINTTS = 1; // Armv8.5 / Armv9.0 (8 Gen 2: X3, A715, A510)
+
+  f.SupportsFlagM2 = 1; f.SupportsFRINTTS = 1;
   if (profile == "armv9") return f;
-  fprintf(stderr, "unknown host profile '%s' (armv8.2, armv8.4, armv9)\n", profile.c_str());
+
+  fprintf(stderr, "unknown host profile '%s' (armv8-a, armv8.2, armv8.4, armv9)\n", profile.c_str());
   exit(2);
-}
+} 
 
 void setConfig(const LiftOptions& o) {
   static std::once_flag once;
